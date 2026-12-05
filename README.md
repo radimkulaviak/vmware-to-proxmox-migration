@@ -22,6 +22,11 @@ Windows booted without driver injection because the same controller type (SATA) 
 - Windows boots only with a driver for the disk controller it sees. A mismatch gives `BSOD 0x7B (INACCESSIBLE_BOOT_DEVICE)`.
 - Either keep the same controller type as on VMware (SATA/SCSI) for the first boot, or install the VirtIO drivers **before** the migration and then switch to VirtIO.
 
+*General practice, not covered by the lab test above:*
+- Safe sequence: boot first on **SATA** (or a controller the guest already has a driver for) → install the VirtIO drivers and QEMU guest agent → shut down → switch the disk to VirtIO SCSI → boot again.
+- Uninstall VMware Tools after the move; install `qemu-guest-agent`.
+- Linux guests usually boot with VirtIO out of the box; verify that the initramfs contains the virtio modules and check network interface names (they often change).
+
 ## 2. Importing the disk
 - Convert and import a VMDK with `qm disk import` (alias `qm importdisk`). It converts to the target storage format.
 - Proxmox VE 8.2 and later also has a built-in import wizard for ESXi.
@@ -39,5 +44,9 @@ qm set 120 --scsi0 ceph-pool:vm-120-disk-0 --boot order=scsi0
 - Create MD5 or SHA-256 checksums of test files before and after: `sha256sum /root/testdata/*`.
 - Check that web services answer with the same HTTP status and content (`curl -I localhost`).
 - Add the VM to the HA manager if it should restart automatically.
+- Boot, reboot, guest agent reporting, backup job runs.
+
+## 4. Planning notes (general practice, not lab-tested)
+Measure downtime per VM, keep the source VM powered off (not deleted) until acceptance, and agree a rollback window with the owner.
 
 *Scope: lab-tested notes, not a description of client projects.*

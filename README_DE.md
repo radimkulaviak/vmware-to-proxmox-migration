@@ -22,6 +22,11 @@ Windows startete ohne Treiberinjektion, da auf Quelle und Ziel derselbe Controll
 - Windows startet nur mit einem Treiber für den Controller, den es sieht. Bei Abweichung folgt `BSOD 0x7B (INACCESSIBLE_BOOT_DEVICE)`.
 - Entweder für den ersten Start denselben Controller-Typ wie unter VMware beibehalten (SATA/SCSI) oder die VirtIO-Treiber **vor** der Migration installieren und dann auf VirtIO umstellen.
 
+*Allgemeine Praxis, nicht Teil des obigen Labortests:*
+- Sichere Reihenfolge: zuerst mit **SATA** booten (oder einem Controller, für den der Gast einen Treiber hat) → VirtIO-Treiber und QEMU-Guest-Agent installieren → herunterfahren → Disk auf VirtIO SCSI umstellen → erneut booten.
+- Nach dem Umzug VMware Tools deinstallieren und `qemu-guest-agent` installieren.
+- Linux-Gäste booten meist ohne Anpassung mit VirtIO; initramfs auf virtio-Module prüfen und Netzwerkschnittstellennamen kontrollieren (ändern sich oft).
+
 ## 2. Import der Festplatte
 - Eine VMDK wird mit `qm disk import` (Alias `qm importdisk`) konvertiert und importiert. Sie wird in das Format des Zielspeichers umgewandelt.
 - Proxmox VE 8.2 und neuer hat zusätzlich einen integrierten Import-Assistenten für ESXi.
@@ -39,5 +44,9 @@ qm set 120 --scsi0 ceph-pool:vm-120-disk-0 --boot order=scsi0
 - Vor und nach der Migration MD5 oder SHA-256-Prüfsummen von Testdateien erstellen: `sha256sum /root/testdata/*`.
 - Prüfen, dass Webdienste denselben HTTP-Status und Inhalt liefern (`curl -I localhost`).
 - Soll die VM nach einem Ausfall automatisch neu starten, dem HA-Manager hinzufügen.
+- Boot, Neustart, Guest-Agent-Meldung, Lauf des Backup-Jobs.
+
+## 4. Planungshinweise (allgemeine Praxis, nicht im Labor getestet)
+Ausfallzeit pro VM messen, Quell-VM bis zur Abnahme ausgeschaltet (nicht gelöscht) lassen und mit dem Eigentümer ein Rollback-Fenster vereinbaren.
 
 *Umfang: im Labor getestete Notizen, keine Beschreibung von Kundenprojekten.*

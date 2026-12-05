@@ -22,6 +22,11 @@ Windows nastartoval bez vkládání ovladačů, protože na zdroji i cíli byl s
 - Windows nastartuje jen s ovladačem pro řadič disku, který vidí. Nesoulad vyvolá `BSOD 0x7B (INACCESSIBLE_BOOT_DEVICE)`.
 - Buď ponech pro první start stejný typ řadiče jako ve VMware (SATA/SCSI), nebo nainstaluj ovladače VirtIO **před** migrací a poté přepni na VirtIO.
 
+*Obecný postup, není součástí testu v labu výše:*
+- Bezpečný postup: nejdřív start na **SATA** (nebo řadiči, pro který hostovi ovladač existuje) → instalace ovladačů VirtIO a QEMU guest agenta → vypnutí → přepnutí disku na VirtIO SCSI → opětovný start.
+- Po přesunu odinstalovat VMware Tools, nainstalovat `qemu-guest-agent`.
+- Linuxoví hosté obvykle nabootují s VirtIO bez zásahu; ověřte, že initramfs obsahuje moduly virtio, a zkontrolujte názvy síťových rozhraní (často se mění).
+
 ## 2. Import disku
 - VMDK převedeš a naimportuješ příkazem `qm disk import` (alias `qm importdisk`). Převede se do formátu cílového úložiště.
 - Proxmox VE 8.2 a novější má navíc vestavěný importní průvodce pro ESXi.
@@ -39,5 +44,9 @@ qm set 120 --scsi0 ceph-pool:vm-120-disk-0 --boot order=scsi0
 - Před a po migraci vytvoř MD5 nebo SHA-256 kontrolní součty testovacích souborů: `sha256sum /root/testdata/*`.
 - Ověř, že webové služby vrací stejný HTTP stav a obsah (`curl -I localhost`).
 - Pokud se má VM sama restartovat po výpadku, přidej ji do HA manageru.
+- Start, restart, hlášení guest agenta, běh zálohovací úlohy.
+
+## 4. Poznámky k plánování (obecný postup, neověřeno v labu)
+Měřit výpadek pro každou VM, zdrojovou VM ponechat vypnutou (ne smazanou) do akceptace a dohodnout s vlastníkem okno pro rollback.
 
 *Rozsah: poznámky otestované v laboratoři, nejde o popis klientských projektů.*
